@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPERSEDIAAN — Dinas PU</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --bg4: #30363d;
+  --border: #30363d;
+  --border2: #3d444d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #2ea043;
+  --accent2: #3fb950;
+  --accent-bg: rgba(46,160,67,0.12);
+  --blue: #388bfd;
+  --blue-bg: rgba(56,139,253,0.1);
+  --orange: #d29922;
+  --orange-bg: rgba(210,153,34,0.12);
+  --red: #f85149;
+  --red-bg: rgba(248,81,73,0.12);
+  --purple: #bc8cff;
+  --purple-bg: rgba(188,140,255,0.1);
+  --radius: 8px;
+  --radius2: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+
+/* HEADER */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;height:60px;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),#1a7f37);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.logo-text{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px;}
+.logo-sub{font-size:11px;color:var(--text2);font-weight:400;}
+.header-nav{display:flex;gap:4px;margin-left:auto;}
+.nav-btn{background:none;border:none;color:var(--text2);padding:7px 14px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.nav-btn:hover,.nav-btn.active{background:var(--bg3);color:var(--text);}
+.nav-btn.active{color:var(--accent2);}
+.header-right{display:flex;align-items:center;gap:10px;margin-left:12px;}
+
+/* MAIN */
+.main{padding:24px;max-width:1400px;margin:0 auto;}
+
+/* PAGE SECTIONS */
+.page{display:none;}
+.page.active{display:block;}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.green::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.stat-card.blue::before{background:linear-gradient(90deg,#1158c7,var(--blue));}
+.stat-card.orange::before{background:linear-gradient(90deg,#9e6a03,var(--orange));}
+.stat-card.red::before{background:linear-gradient(90deg,#b91c1c,var(--red));}
+.stat-label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.stat-value{font-size:26px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace;letter-spacing:-1px;}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.toolbar-left{display:flex;gap:10px;flex:1;flex-wrap:wrap;}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px;}
+.search-wrap input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 14px 9px 38px;border-radius:var(--radius);font-size:13px;font-family:inherit;transition:border-color .2s;}
+.search-wrap input:focus{outline:none;border-color:var(--blue);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;}
+select, .sel{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:var(--radius);font-size:13px;font-family:inherit;cursor:pointer;transition:border-color .2s;}
+select:focus,.sel:focus{outline:none;border-color:var(--blue);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;border:none;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(56,139,253,.3);}
+.btn-blue:hover{background:rgba(56,139,253,.2);}
+.btn-orange{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(210,153,34,.3);}
+.btn-orange:hover{background:rgba(210,153,34,.2);}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.3);}
+.btn-red:hover{background:rgba(248,81,73,.2);}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);background:var(--bg4);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-title{font-size:14px;font-weight:600;}
+.table-count{font-size:12px;color:var(--text2);background:var(--bg3);padding:3px 10px;border-radius:20px;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg3);}
+th{padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg3);}
+.tr-category td{background:var(--bg3);font-weight:700;font-size:12px;color:var(--accent2);text-transform:uppercase;letter-spacing:.5px;padding:8px 16px;}
+td.num{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;}
+th.num{text-align:right;}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:var(--accent-bg);color:var(--accent2);}
+.badge-red{background:var(--red-bg);color:var(--red);}
+.badge-orange{background:var(--orange-bg);color:var(--orange);}
+.badge-blue{background:var(--blue-bg);color:var(--blue);}
+.badge-gray{background:var(--bg4);color:var(--text2);}
+
+/* ACTION BUTTONS IN TABLE */
+.action-btns{display:flex;gap:6px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1;}
+.modal-title{font-size:16px;font-weight:700;}
+.modal-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;}
+.form-input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:var(--radius);font-size:13px;font-family:inherit;transition:border-color .2s;}
+.form-input:focus{outline:none;border-color:var(--blue);}
+.form-input::placeholder{color:var(--text3);}
+.form-divider{grid-column:1/-1;border:none;border-top:1px solid var(--border);margin:4px 0;}
+.form-section-title{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:1px solid var(--accent-bg);}
+
+/* REKAP PAGE */
+.rekap-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;margin-bottom:20px;}
+.rekap-head{padding:16px 20px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.rekap-head-title{font-size:13px;font-weight:700;}
+.rekap-body{padding:0;}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;}
+.empty-text{font-size:14px;font-weight:500;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);animation:slideIn .3s ease;min-width:240px;}
+.toast.success{border-left:3px solid var(--accent);}
+.toast.error{border-left:3px solid var(--red);}
+.toast.info{border-left:3px solid var(--blue);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* CONFIRM DIALOG */
+.confirm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:28px;width:100%;max-width:380px;box-shadow:var(--shadow);}
+.confirm-title{font-size:16px;font-weight:700;margin-bottom:8px;}
+.confirm-msg{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;}
+.confirm-btns{display:flex;gap:10px;justify-content:flex-end;}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:6px;padding:14px 20px;border-top:1px solid var(--border);}
+.page-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.page-btn:hover{color:var(--text);border-color:var(--border2);}
+.page-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.page-info{font-size:12px;color:var(--text2);margin-left:auto;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .form-group.full{grid-column:1;}
+  .header-nav{display:none;}
+  .main{padding:16px;}
+}
+
+/* PRINT / PDF STYLES */
+.pdf-preview-table{width:100%;border-collapse:collapse;font-size:11px;}
+.pdf-preview-table th,.pdf-preview-table td{border:1px solid #ccc;padding:4px 6px;}
+.pdf-preview-table th{background:#f0f0f0;font-weight:bold;}
+
+/* HIGHLIGHT SEARCH */
+.highlight{background:rgba(255,229,0,.25);border-radius:2px;padding:0 2px;}
+
+/* BULAN CHIP */
+.bulan-chip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;background:var(--blue-bg);color:var(--blue);border:1px solid rgba(56,139,253,.2);}
+
+/* DASHBOARD CHARTS */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;}
+.chart-title{font-size:13px;font-weight:600;margin-bottom:16px;color:var(--text2);}
+.bar-chart{display:flex;flex-direction:column;gap:10px;}
+.bar-item{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:11px;color:var(--text2);width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;transition:width .8s ease;}
+.bar-val{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;width:90px;text-align:right;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a class="logo" href="#">
+    <div class="logo-icon">📦</div>
+    <div>
+      <div class="logo-text">SIPERSEDIAAN</div>
+      <div class="logo-sub">Dinas PU — 2026</div>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showPage('dashboard')">📊 Dashboard</button>
+    <button class="nav-btn" onclick="showPage('data')">📋 Data Persediaan</button>
+    <button class="nav-btn" onclick="showPage('rekap')">📈 Rekap</button>
+    <button class="nav-btn" onclick="showPage('laporan')">📄 Laporan PDF</button>
+  </nav>
+  <div class="header-right">
+    <button class="btn btn-primary" onclick="openAddModal()">+ Tambah Barang</button>
+  </div>
+</header>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ======================== DASHBOARD ======================== -->
+  <div class="page active" id="page-dashboard">
+    <div style="margin-bottom:24px;">
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Dashboard Persediaan</h1>
+      <p style="color:var(--text2);font-size:13px;">Dinas Pekerjaan Umum Penataan Ruang, Pertanahan dan Perumahan Rakyat dan Kawasan Permukiman</p>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+    <div class="chart-row" id="chartRow"></div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">Barang dengan Stok Aktif (Top 20)</span>
+        <span class="table-count" id="dashTableCount">—</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Barang</th>
+              <th>Satuan</th>
+              <th>Bulan</th>
+              <th>Kategori</th>
+              <th class="num">Stok Awal</th>
+              <th class="num">Penerimaan</th>
+              <th class="num">Pengeluaran</th>
+              <th class="num">Stok Akhir</th>
+              <th class="num">Nilai (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="dashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== DATA PERSEDIAAN ======================== -->
+  <div class="page" id="page-data">
+    <div style="margin-bottom:20px;">
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Data Persediaan</h1>
+      <p style="color:var(--text2);font-size:13px;">Pencatatan & pengelolaan seluruh barang persediaan</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari nama barang..." oninput="renderDataTable()">
+        </div>
+        <select id="filterBulan" onchange="renderDataTable()">
+          <option value="">Semua Bulan</option>
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+        <select id="filterKategori" onchange="renderDataTable()">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="filterStok" onchange="renderDataTable()">
+          <option value="">Semua Stok</option>
+          <option value="ada">Stok Ada (>0)</option>
+          <option value="kosong">Stok Kosong (=0)</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost" onclick="exportExcelData()">📥 Export CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">Daftar Barang Persediaan</span>
+        <span class="table-count" id="dataTableCount">—</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Barang</th>
+              <th>Satuan</th>
+              <th>Bulan</th>
+              <th>Kategori</th>
+              <th class="num">Stok Awal</th>
+              <th class="num">Terima</th>
+              <th class="num">Keluar</th>
+              <th class="num">Stok Akhir</th>
+              <th class="num">Harga Satuan</th>
+              <th class="num">Nilai Akhir (Rp)</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="dataPagination"></div>
+    </div>
+  </div>
+
+  <!-- ======================== REKAP ======================== -->
+  <div class="page" id="page-rekap">
+    <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Rekapitulasi</h1>
+        <p style="color:var(--text2);font-size:13px;">Rekap per kategori berdasarkan filter bulan</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <select id="rekapBulan" onchange="renderRekap()" class="sel">
+          <option value="">Semua Bulan</option>
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+        <select id="rekapTahun" onchange="renderRekap()" class="sel">
+          <option value="">Semua Tahun</option>
+          <option>2026</option><option>2025</option><option>2024</option>
+        </select>
+      </div>
+    </div>
+    <div id="rekapContent"></div>
+  </div>
+
+  <!-- ======================== LAPORAN PDF ======================== -->
+  <div class="page" id="page-laporan">
+    <div style="margin-bottom:20px;">
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Laporan PDF</h1>
+      <p style="color:var(--text2);font-size:13px;">Generate dan download laporan persediaan dalam format PDF</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+      <div>
+        <div class="rekap-card">
+          <div class="rekap-head"><span class="rekap-head-title">⚙️ Pengaturan Laporan</span></div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+            <div class="form-group">
+              <label>Bulan</label>
+              <select id="pdfBulan" class="form-input">
+                <option value="">Semua Bulan</option>
+                <option>Januari</option><option>Februari</option><option>Maret</option>
+                <option>April</option><option>Mei</option><option>Juni</option>
+                <option>Juli</option><option>Agustus</option><option>September</option>
+                <option>Oktober</option><option>November</option><option>Desember</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tahun</label>
+              <select id="pdfTahun" class="form-input">
+                <option>2026</option><option>2025</option><option>2024</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Kategori</label>
+              <select id="pdfKategori" class="form-input">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tampilkan</label>
+              <select id="pdfTampil" class="form-input">
+                <option value="semua">Semua Barang</option>
+                <option value="ada">Hanya Stok Ada</option>
+                <option value="mutasi">Hanya Ada Mutasi</option>
+              </select>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:16px;display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-primary" onclick="generatePDF()" style="width:100%;justify-content:center;">
+                📄 Download PDF
+              </button>
+              <button class="btn btn-ghost" onclick="previewLaporan()" style="width:100%;justify-content:center;">
+                👁️ Preview Laporan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="rekap-card">
+          <div class="rekap-head">
+            <span class="rekap-head-title">👁️ Preview Laporan</span>
+            <span style="font-size:12px;color:var(--text3);">Klik "Preview Laporan" untuk memperbarui</span>
+          </div>
+          <div id="pdfPreviewArea" style="padding:24px;">
+            <div class="empty">
+              <div class="empty-icon">📄</div>
+              <div class="empty-text">Atur filter lalu klik Preview Laporan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ======================== MODAL TAMBAH/EDIT ======================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">Tambah Barang</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <input type="hidden" id="editId">
+
+        <div class="form-group full">
+          <label>Nama Barang</label>
+          <input class="form-input" id="f_nama" placeholder="Nama barang persediaan">
+        </div>
+        <div class="form-group">
+          <label>Satuan</label>
+          <input class="form-input" id="f_satuan" placeholder="bh, pcs, kg, ...">
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select class="form-input" id="f_kategori"></select>
+        </div>
+        <div class="form-group">
+          <label>Bulan</label>
+          <select class="form-input" id="f_bulan">
+            <option>Januari</option><option>Februari</option><option>Maret</option>
+            <option>April</option><option>Mei</option><option>Juni</option>
+            <option>Juli</option><option>Agustus</option><option>September</option>
+            <option>Oktober</option><option>November</option><option>Desember</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tahun</label>
+          <select class="form-input" id="f_tahun">
+            <option>2026</option><option>2025</option><option>2024</option>
+          </select>
+        </div>
+
+        <div class="form-section-title">Stok Awal</div>
+        <div class="form-group">
+          <label>Volume Awal</label>
+          <input class="form-input" id="f_awal_vol" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+        <div class="form-group">
+          <label>Harga Satuan (Rp)</label>
+          <input class="form-input" id="f_harga" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+
+        <div class="form-section-title">Penerimaan</div>
+        <div class="form-group">
+          <label>Volume Terima</label>
+          <input class="form-input" id="f_terima_vol" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+        <div class="form-group">
+          <label>Harga Terima (Rp)</label>
+          <input class="form-input" id="f_terima_harga" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+
+        <div class="form-section-title">Pengeluaran</div>
+        <div class="form-group">
+          <label>Volume Keluar</label>
+          <input class="form-input" id="f_keluar_vol" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+        <div class="form-group">
+          <label>Harga Keluar (Rp)</label>
+          <input class="form-input" id="f_keluar_harga" type="number" placeholder="0" oninput="calcForm()">
+        </div>
+
+        <div class="form-section-title">Stok Akhir (Otomatis)</div>
+        <div class="form-group">
+          <label>Volume Akhir</label>
+          <input class="form-input" id="f_akhir_vol" type="number" placeholder="0" readonly style="opacity:.7;">
+        </div>
+        <div class="form-group">
+          <label>Nilai Akhir (Rp)</label>
+          <input class="form-input" id="f_akhir_jumlah" type="number" placeholder="0" readonly style="opacity:.7;">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveBarang()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM OVERLAY -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Hapus Data?</div>
+    <div class="confirm-msg" id="confirmMsg">Data ini akan dihapus permanen.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Batal</button>
+      <button class="btn btn-red" id="confirmOkBtn">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE — localStorage
+// ============================================================
+const STORE_KEY = 'sipersediaan_v1';
+
+const KATEGORI_MAP = {
+  'A': 'BAHAN BANGUNAN DAN KONSTRUKSI',
+  'B': 'BAHAN KIMIA',
+  'C': 'BAHAN BAKAR DAN PELUMAS',
+  'D': 'BAHAN LAINNYA',
+  'E': 'SUKU CADANG ALAT BESAR',
+  'F': 'SUKU CADANG LAINNYA',
+  'G': 'ALAT TULIS KANTOR',
+  'H': 'BAHAN KERTAS DAN COVER',
+  'I': 'BAHAN CETAK',
+  'J': 'BENDA POS',
+  'K': 'BAHAN KOMPUTER',
+  'L': 'PERABOT KANTOR',
+  'M': 'ALAT LISTRIK',
+  'N': 'PERLENGKAPAN DINAS',
+  'O': 'PERLENGKAPAN PENDUKUNG OLAH RAGA',
+  'P': 'SOUVENIR/CINDERA MATA',
+  'Q': 'ALAT/BAHAN KEGIATAN KANTOR LAINNYA',
+  'R': 'NATURA',
+  'S': 'PIPA LAINNYA',
+  'T': 'ISI TABUNG GAS',
+  'U': 'BAHAN BAHAN BAKU',
+  'V': 'PIPA PIPA PLASTIK PVC (UPVC)'
+};
+
+function loadData() {
+  const raw = localStorage.getItem(STORE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+
+function saveData(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+// ============================================================
+// SEED DATA FROM EXCEL
+// ============================================================
+function seedInitialData() {
+  if (loadData().length > 0) return;
+
+  const raw = [];
+
+  // Helper to add item
+  function add(bulan, kat, nama, sat, awal_vol, harga, terima_vol, terima_harga, keluar_vol, keluar_harga, akhir_vol) {
+    const awal_jml = awal_vol * harga;
+    const terima_jml = terima_vol * terima_harga;
+    const keluar_jml = keluar_vol * keluar_harga;
+    const akhir_jml = akhir_vol * harga;
+    raw.push({
+      id: genId(),
+      bulan, tahun: '2026', kategori: kat,
+      nama, satuan: sat,
+      awal_vol, awal_harga: harga, awal_jumlah: awal_jml,
+      terima_vol, terima_harga, terima_jumlah: terima_jml,
+      keluar_vol, keluar_harga, keluar_jumlah: keluar_jml,
+      akhir_vol, akhir_harga: harga, akhir_jumlah: akhir_jml,
+      created: Date.now()
+    });
+  }
+
+  // JANUARI
+  const J = 'Januari';
+  // A
+  add(J,'A','Pipa PVC diameter 200 mm','btg',0,2422000,0,2422000,0,2422000,0);
+  add(J,'A','Air Valve','bh',1,1181800,0,1181800,0,1181800,1);
+  add(J,'A','All Bell Tee PVC diameter 110:110:110 mm','unit',4,450000,0,450000,0,450000,4);
+  add(J,'A','All Bell Tee PVC diameter 63:63:63 mm','bh',2,705000,0,705000,0,705000,2);
+  add(J,'A','All Bell Tee PVC diameter 90:90:63 mm','bh',1,705000,0,705000,0,705000,1);
+  add(J,'A','Pipa Galvanis 4 Inc','bh',3,3302250,0,3302250,0,3302250,3);
+  add(J,'A','Flange JIS Diameter 8 Inc','bh',8,391830,0,391830,0,391830,8);
+  add(J,'A','Clamp Saddle PVC diameter 90 mm x 3/4"','unit',50,118000,0,118000,0,118000,50);
+  add(J,'A','Double Drat (besi) 1/2"','bh',69,6000,0,6000,69,6000,0);
+  add(J,'A','Elbow Drat Dalam PVC 1/2"','bh',29,4900,0,4900,0,4900,29);
+  add(J,'A','Karet Packing 8 MM','bh',6,324120,0,324120,0,324120,6);
+  add(J,'A','Pipa galvanis 6 Inc','pcs',3,5816400,0,5816400,0,5816400,3);
+  add(J,'A','Foot Valve Flange diameter 6" (PVC)','bh',2,5682700,0,5682700,0,5682700,2);
+  add(J,'A','Swing Foot Valve Flange End Diameter 4" (PVC)','bh',3,3641300,0,3641300,0,3641300,3);
+  add(J,'A','Flange JIS Diameter 6 Inc','pcs',8,194250,0,194250,0,194250,8);
+  add(J,'A','Pipa PVC diameter 150 mm','btg',3,1889000,0,1889000,0,1889000,3);
+  add(J,'A','Reducer 3/4"x1/2"','bh',72,6100,0,6100,2,6100,70);
+  add(J,'A','Karet Packing 5 MM','m²',6,177600,0,177600,0,177600,6);
+  add(J,'A','Flange 3 Inch','pcs',6,124320,0,124320,0,124320,6);
+  add(J,'A','Flexible joint Diameter 4 inch','pcs',2,2009100,0,2009100,0,2009100,2);
+  add(J,'A','Dresser Joint Steel 8 Inch','pcs',1,1304250,0,1304250,1,1304250,0);
+  add(J,'A','Pipa Galvanis diameter 4"','btg',1,3400000,0,3400000,1,3400000,0);
+  add(J,'A','Water Meter Itron','bh',90,450000,0,450000,90,450000,0);
+  add(J,'A','Box Water Meter','bh',140,39500,0,39500,140,39500,0);
+  add(J,'A','Clamp Sadle HDPE 90 x 3/4','bh',124,69750,0,69750,124,69750,0);
+  add(J,'A','Clamp Sadle HDPE 63 x 3/4','bh',126,60000,0,60000,126,60000,0);
+  add(J,'A','Knee Elbow 3/4','bh',202,8000,0,8000,202,8000,0);
+  add(J,'A','Knee Elbow 1/2','bh',84,8000,0,8000,84,8000,0);
+  add(J,'A','Ball Valve','bh',104,25000,0,25000,104,25000,0);
+  add(J,'A','Double Niple PVC','bh',120,8000,0,8000,94,8000,26);
+  add(J,'A','TEE PVC 1/2','bh',120,8000,0,8000,120,8000,0);
+  add(J,'A','DOP 1/2','bh',114,8000,0,8000,114,8000,0);
+  add(J,'A','PIPA PVC 3/4 Inch','btg',99,8000,0,8000,77,8000,22);
+  add(J,'A','PIPA PVC 1/2 Inch','btg',20,8000,0,8000,20,8000,0);
+  add(J,'A','KRAN AIR','bh',119,14500,0,14500,119,14500,0);
+  add(J,'A','Faucet Elbow PVC 1/2 Inch','bh',223,8000,0,8000,223,8000,0);
+  add(J,'A','Faucet Elbow PVC 3/4 Inch','bh',113,8000,0,8000,113,8000,0);
+  add(J,'A','Pipa Galvanis diameter 3"','btg',2,3629900,0,3629900,0,3629900,2);
+  // B
+  add(J,'B','Soda ash Dense','sak',69,574500,0,574500,8,574500,61);
+  add(J,'B','Pupuk Cair Organik','galon',23,316250,0,316250,0,316250,23);
+  add(J,'B','Herbisida Roundup','liter',24,152799,0,152799,4,152799,20);
+  add(J,'B','Alumunium Sulphate','karung',12600,9085,0,9085,5270,9085,7330);
+  // E
+  add(J,'E','Oli 90','Drum',200,44955,0,44955,180,44955,20);
+  // F
+  add(J,'F','Cutting Blade 410x70mm/1.6mm (A)','unit',106,73815,0,73815,0,73815,106);
+  add(J,'F','Cutting Blade 410x70mm/1.6mm (C)','unit',162,101952,0,101952,12,101952,150);
+  add(J,'F','Gear Case Assy (Mata Segi empat)','unit',2,148500,0,148500,0,148500,2);
+  add(J,'F','Gear Case Assy','unit',1,173937,0,173937,0,173937,1);
+  add(J,'F','Busi Mesin Potong rumput (A)','Unit',31,34000,0,34000,13,34000,18);
+  add(J,'F','Busi Mesin Potong rumput (B)','Unit',106,26862,0,26862,0,26862,106);
+  add(J,'F','Busi Mesin Potong rumput (C)','Unit',50,33411,0,33411,0,33411,50);
+  add(J,'F','Kikir Rantai Cinsao 5,5mm','Unit',2,32500,0,32500,0,32500,2);
+  add(J,'F','Oli Mesin Pemotong Rumput','Btl',53,54390,0,54390,3,54390,50);
+  add(J,'F','Sapu lidi','bh',100,18482,0,18482,0,18482,100);
+  add(J,'F','Rumah kampas mesin potong rumput','unit',5,183000,0,183000,2,183000,3);
+  add(J,'F','Stater pully/Rumah pelatuk mesin potong rumput Tanaka 328','Unit',2,146520,0,146520,0,146520,2);
+  add(J,'F','Plastik Sampah','pack',1937,30469,0,30469,22,30469,1915);
+  add(J,'F','Block + piston + ring set mesin potong rumput','unit',3,348000,0,348000,0,348000,3);
+  add(J,'F','Block + piston + ring set Tanaka SUM 328 SE II','Unit',3,249700,0,249700,0,249700,3);
+  add(J,'F','Flaksibel liner hose assy (A)','unit',2,307000,0,307000,0,307000,2);
+  add(J,'F','Flaksibel liner hose assy (B)','unit',5,290820,0,290820,0,290820,5);
+  add(J,'F','Selang Bensin mesin potong rumput 328','bh',1,86580,0,86580,0,86580,1);
+  add(J,'F','Selang bensin','bh',3,86967,0,86967,0,86967,3);
+  add(J,'F','Clutch shoe kampas assy mesin potong rumput 328 (B)','Unit',2,86968,0,86968,0,86968,2);
+  add(J,'F','Stater sinso STIHL','UNIT',1,959200,0,959200,1,959200,0);
+  add(J,'F','Stater sinso STIHL (B)','Unit',2,1112220,0,1112220,2,1112220,0);
+  add(J,'F','Stater sinso STIHL (C)','unit',1,1112300,0,1112300,1,1112300,0);
+  add(J,'F','Karburator mesin potong rumput','unit',2,243000,0,243000,2,243000,0);
+  // I
+  add(J,'I','Box Arsip Polos 38x19x28cm','Buah',50,45000,0,29970,0,29970,50);
+  // L
+  add(J,'L','Plastik Sampah','buah',645,35000,0,33855,0,33855,645);
+  // M
+  add(J,'M','Domae Miniature Circuit Breaker (MCB)','Buah',4,416000,0,416000,4,416000,0);
+  add(J,'M','Relay Termal Beban Lebih','Buah',3,462000,0,462000,3,462000,0);
+  add(J,'M','Timer Switch','bh',10,447100,0,447100,0,447100,10);
+  add(J,'M','Timer analok','unit',6,473500,0,473500,6,473500,0);
+  add(J,'M','Kontaktor type LC1D32M7','Buah',1,560400,0,560400,1,560400,0);
+  add(J,'M','Kabel NYA 1 x 6 mm2','roll',1,895000,0,895000,0,895000,1);
+  add(J,'M','Kontraktor 32 A schnieder LC1D32','Unit',9,529500,0,529500,0,529500,9);
+  add(J,'M','Kontraktor 25 A schnieder LC1D25','Unit',4,409500,0,409500,0,409500,4);
+  add(J,'M','Kontraktor 18 A schnieder LC1D18','Unit',10,299500,0,299500,0,299500,10);
+  add(J,'M','Thermal Overload LRD 35','Unit',5,378500,0,378500,0,378500,5);
+  add(J,'M','Thermal Overload LRD 22','Unit',2,244500,0,244500,0,244500,2);
+  add(J,'M','Thermal Overload LRD 21','Unit',1,244500,0,244500,0,244500,1);
+  add(J,'M','MCCB EZC100B3025','Unit',5,359000,0,359000,0,359000,5);
+  add(J,'M','MCCB EZC100B3060','Unit',6,409500,0,409500,0,409500,6);
+  add(J,'M','MCCB EZC100F3080','Unit',6,419000,0,419000,0,419000,6);
+  add(J,'M','MCCB EZC100F3100','Unit',3,375000,0,375000,0,375000,3);
+  add(J,'M','MCCB EZC100N3100','Unit',2,478000,0,478000,0,478000,2);
+  add(J,'M','Time Switch','Unit',10,129500,0,129500,0,129500,10);
+  add(J,'M','Push Button N/O','Unit',5,18000,0,18000,0,18000,5);
+  add(J,'M','Push Button N/C','unit',5,18000,0,18000,0,18000,5);
+  add(J,'M','Baut dan ring','pc',100,22000,0,22000,0,22000,100);
+  // S
+  add(J,'S','Gate Valve 2 Inch','bh',3,3685000,0,3685000,0,3685000,3);
+  add(J,'S','Gate Valve 3 Inch','bh',4,5685000,0,5685000,0,5685000,4);
+  add(J,'S','Gate Valve 4 Inch','bh',3,4415000,0,4415000,0,4415000,3);
+  add(J,'S','Gate Valve 6 Inch','bh',2,15925000,0,15925000,0,15925000,2);
+  add(J,'S','Gate Valve/ Stop Kran','bh',51,53000,0,53000,0,53000,51);
+  // V
+  add(J,'V','Pipa UPVC 8 Inch','pc',18,610500,18,610500,0,610500,18);
+  add(J,'V','Pipa UPVC 6 Inch','pc',24,399600,24,399600,0,399600,24);
+  add(J,'V','Pipa UPVC 3 Inch','pc',30,113220,30,113220,0,113220,30);
+  add(J,'V','Pipa UPVC 2 Inch','pc',30,94350,30,94350,0,94350,30);
+  add(J,'V','Pipa UPVC 4 Inch','pc',30,179820,30,179820,0,179820,30);
+
+  // FEBRUARI
+  const F = 'Februari';
+  add(F,'A','Air Valve','bh',1,1181800,0,1181800,0,1181800,1);
+  add(F,'A','All Bell Tee PVC diameter 110:110:110 mm','unit',4,450000,0,450000,0,450000,4);
+  add(F,'A','All Bell Tee PVC diameter 63:63:63 mm','bh',2,705000,0,705000,0,705000,2);
+  add(F,'A','All Bell Tee PVC diameter 90:90:63 mm','bh',1,705000,0,705000,0,705000,1);
+  add(F,'A','Pipa Galvanis 4 Inc','bh',3,3302250,0,3302250,0,3302250,3);
+  add(F,'A','Flange JIS Diameter 8 Inc','bh',8,391830,0,391830,0,391830,8);
+  add(F,'A','Clamp Saddle PVC diameter 90 mm x 3/4"','unit',50,118000,0,118000,0,118000,50);
+  add(F,'A','Elbow Drat Dalam PVC 1/2"','bh',29,4900,0,4900,0,4900,29);
+  add(F,'A','Karet Packing 8 MM','bh',6,324120,0,324120,0,324120,6);
+  add(F,'A','Pipa galvanis 6 Inc','pcs',3,5816400,0,5816400,0,5816400,3);
+  add(F,'A','Foot Valve Flange diameter 6" (PVC)','bh',2,5682700,0,5682700,0,5682700,2);
+  add(F,'A','Swing Foot Valve Flange End Diameter 4" (PVC)','bh',3,3641300,0,3641300,0,3641300,3);
+  add(F,'A','Flange JIS Diameter 6 Inc','pcs',8,194250,0,194250,0,194250,8);
+  add(F,'A','Pipa PVC diameter 150 mm','btg',3,1889000,0,1889000,0,1889000,3);
+  add(F,'A','Reducer 3/4"x1/2"','bh',70,6100,0,6100,0,6100,70);
+  add(F,'A','Karet Packing 5 MM','m²',6,177600,0,177600,0,177600,6);
+  add(F,'A','Flange 3 Inch','pcs',6,124320,0,124320,0,124320,6);
+  add(F,'A','Flexible joint Diameter 4 inch','pcs',2,2009100,0,2009100,0,2009100,2);
+  add(F,'A','Double Niple PVC','bh',26,8000,0,8000,0,8000,26);
+  add(F,'A','PIPA PVC 3/4 Inch','btg',22,8000,0,8000,0,8000,22);
+  add(F,'A','Pipa Galvanis diameter 3"','btg',2,3629900,0,3629900,0,3629900,2);
+  // B
+  add(F,'B','Soda ash Dense','sak',61,574500,0,574500,0,574500,61);
+  add(F,'B','Pupuk Cair Organik','galon',23,316250,0,316250,2,316250,21);
+  add(F,'B','Herbisida Roundup','liter',20,152799,0,152799,0,152799,20);
+  add(F,'B','Alumunium Sulphate','karung',7330,9085,0,9085,0,9085,7330);
+  // E
+  add(F,'E','Oli 90','Drum',20,44955,0,44955,0,44955,20);
+  // F
+  add(F,'F','Cutting Blade 410x70mm/1.6mm (A)','unit',106,73815,0,73815,10,73815,96);
+  add(F,'F','Cutting Blade 410x70mm/1.6mm (C)','unit',150,101952,0,101952,0,101952,150);
+  add(F,'F','Gear Case Assy (Mata Segi empat)','unit',2,148500,0,148500,0,148500,2);
+  add(F,'F','Gear Case Assy','unit',1,173937,0,173937,0,173937,1);
+  add(F,'F','Busi Mesin Potong rumput (A)','Unit',18,34000,0,34000,0,34000,18);
+  add(F,'F','Busi Mesin Potong rumput (B)','Unit',106,26862,0,26862,6,26862,100);
+  add(F,'F','Busi Mesin Potong rumput (C)','Unit',50,33411,0,33411,0,33411,50);
+  add(F,'F','Kikir Rantai Cinsao 5,5mm','Unit',2,32500,0,32500,0,32500,2);
+  add(F,'F','Oli Mesin Pemotong Rumput','Btl',50,54390,0,54390,3,54390,47);
+  add(F,'F','Sapu lidi','bh',100,18482,0,18482,28,18482,72);
+  add(F,'F','Rumah kampas mesin potong rumput','unit',3,183000,0,183000,0,183000,3);
+  add(F,'F','Stater pully/Rumah pelatuk mesin potong rumput Tanaka 328','Unit',2,146520,0,146520,0,146520,2);
+  add(F,'F','Plastik Sampah','pack',1915,30469,0,30469,0,30469,1915);
+  add(F,'F','Block + piston + ring set mesin potong rumput','unit',3,348000,0,348000,0,348000,3);
+  add(F,'F','Block + piston + ring set Tanaka SUM 328 SE II','Unit',3,249700,0,249700,0,249700,3);
+  add(F,'F','Flaksibel liner hose assy (A)','unit',2,307000,0,307000,0,307000,2);
+  add(F,'F','Flaksibel liner hose assy (B)','unit',5,290820,0,290820,0,290820,5);
+  add(F,'F','Selang Bensin mesin potong rumput 328','bh',1,86580,0,86580,0,86580,1);
+  add(F,'F','Selang bensin','bh',3,86967,0,86967,0,86967,3);
+  add(F,'F','Clutch shoe kampas assy mesin potong rumput 328 (B)','Unit',2,86968,0,86968,0,86968,2);
+  // I
+  add(F,'I','Box Arsip Polos 38x19x28cm','Buah',50,45000,0,29970,0,29970,50);
+  // L
+  add(F,'L','Plastik Sampah','buah',645,33855,0,33855,0,33855,645);
+  // M
+  add(F,'M','Timer Switch','bh',10,447100,0,447100,0,447100,10);
+  add(F,'M','Kabel NYA 1 x 6 mm2','roll',1,895000,0,895000,0,895000,1);
+  add(F,'M','Kontraktor 32 A schnieder LC1D32','Unit',9,529500,0,529500,0,529500,9);
+  add(F,'M','Kontraktor 25 A schnieder LC1D25','Unit',4,409500,0,409500,0,409500,4);
+  add(F,'M','Kontraktor 18 A schnieder LC1D18','Unit',10,299500,0,299500,0,299500,10);
+  add(F,'M','Thermal Overload LRD 35','Unit',5,378500,0,378500,0,378500,5);
+  add(F,'M','Thermal Overload LRD 22','Unit',2,244500,0,244500,0,244500,2);
+  add(F,'M','Thermal Overload LRD 21','Unit',1,244500,0,244500,0,244500,1);
+  add(F,'M','MCCB EZC100B3025','Unit',5,359000,0,359000,0,359000,5);
+  add(F,'M','MCCB EZC100B3060','Unit',6,409500,0,409500,0,409500,6);
+  add(F,'M','MCCB EZC100F3080','Unit',6,419000,0,419000,0,419000,6);
+  add(F,'M','MCCB EZC100F3100','Unit',3,375000,0,375000,0,375000,3);
+  add(F,'M','MCCB EZC100N3100','Unit',2,478000,0,478000,0,478000,2);
+  add(F,'M','Time Switch','Unit',10,129500,0,129500,0,129500,10);
+  add(F,'M','Push Button N/O','Unit',5,18000,0,18000,0,18000,5);
+  add(F,'M','Push Button N/C','unit',5,18000,0,18000,0,18000,5);
+  add(F,'M','Baut dan ring','pc',100,22000,0,22000,0,22000,100);
+  // S
+  add(F,'S','Gate Valve 2 Inch','bh',3,3685000,0,3685000,0,3685000,3);
+  add(F,'S','Gate Valve 3 Inch','bh',4,5685000,0,5685000,0,5685000,4);
+  add(F,'S','Gate Valve 4 Inch','bh',3,4415000,0,4415000,0,4415000,3);
+  add(F,'S','Gate Valve 6 Inch','bh',2,15925000,0,15925000,0,15925000,2);
+  add(F,'S','Gate Valve/ Stop Kran','bh',51,53000,0,53000,0,53000,51);
+  // V
+  add(F,'V','Pipa UPVC 8 Inch','pc',18,610500,18,610500,0,610500,18);
+  add(F,'V','Pipa UPVC 6 Inch','pc',24,399600,24,399600,0,399600,24);
+  add(F,'V','Pipa UPVC 3 Inch','pc',30,113220,30,113220,0,113220,30);
+  add(F,'V','Pipa UPVC 2 Inch','pc',30,94350,30,94350,0,94350,30);
+  add(F,'V','Pipa UPVC 4 Inch','pc',30,179820,30,179820,0,179820,30);
+
+  // MARET
+  const M2 = 'Maret';
+  add(M2,'B','Herbisida Roundup','liter',20,152799,0,152799,3,152799,17);
+  add(M2,'B','Alumunium Sulphate','karung',7330,9085,0,9085,0,9085,7330);
+  add(M2,'B','Soda ash Dense','sak',61,574500,0,574500,0,574500,61);
+  add(M2,'B','Pupuk Cair Organik','galon',21,316250,0,316250,0,316250,21);
+  add(M2,'F','Cutting Blade 410x70mm/1.6mm (A)','unit',96,73815,0,73815,5,73815,91);
+  add(M2,'F','Oli Mesin Pemotong Rumput','Btl',47,54390,0,54390,3,54390,44);
+  add(M2,'F','Plastik Sampah','pack',1915,30469,0,30469,0,30469,1915);
+  add(M2,'F','Sapu lidi','bh',72,18482,0,18482,0,18482,72);
+  add(M2,'F','Busi Mesin Potong rumput (B)','Unit',100,26862,0,26862,0,26862,100);
+  add(M2,'L','Plastik Sampah','buah',645,33855,0,33855,160,33855,485);
+  add(M2,'A','Air Valve','bh',1,1181800,0,1181800,0,1181800,1);
+  add(M2,'A','Clamp Saddle PVC diameter 90 mm x 3/4"','unit',50,118000,0,118000,0,118000,50);
+  add(M2,'A','Reducer 3/4"x1/2"','bh',70,6100,0,6100,0,6100,70);
+  add(M2,'A','Double Niple PVC','bh',26,8000,0,8000,0,8000,26);
+  add(M2,'A','PIPA PVC 3/4 Inch','btg',22,8000,0,8000,0,8000,22);
+  add(M2,'E','Oli 90','Drum',20,44955,0,44955,0,44955,20);
+  add(M2,'M','Timer Switch','bh',10,447100,0,447100,0,447100,10);
+  add(M2,'M','Kabel NYA 1 x 6 mm2','roll',1,895000,0,895000,0,895000,1);
+  add(M2,'M','Kontraktor 32 A schnieder LC1D32','Unit',9,529500,0,529500,0,529500,9);
+  add(M2,'M','Kontraktor 25 A schnieder LC1D25','Unit',4,409500,0,409500,0,409500,4);
+  add(M2,'M','Kontraktor 18 A schnieder LC1D18','Unit',10,299500,0,299500,0,299500,10);
+  add(M2,'M','MCCB EZC100B3025','Unit',5,359000,0,359000,0,359000,5);
+  add(M2,'M','Time Switch','Unit',10,129500,0,129500,0,129500,10);
+  add(M2,'M','Baut dan ring','pc',100,22000,0,22000,0,22000,100);
+  add(M2,'I','Box Arsip Polos 38x19x28cm','Buah',50,45000,0,29970,0,29970,50);
+  add(M2,'S','Gate Valve 2 Inch','bh',3,3685000,0,3685000,0,3685000,3);
+  add(M2,'S','Gate Valve 3 Inch','bh',4,5685000,0,5685000,0,5685000,4);
+  add(M2,'S','Gate Valve 4 Inch','bh',3,4415000,0,4415000,0,4415000,3);
+  add(M2,'S','Gate Valve 6 Inch','bh',2,15925000,0,15925000,0,15925000,2);
+  add(M2,'S','Gate Valve/ Stop Kran','bh',51,53000,0,53000,0,53000,51);
+  add(M2,'V','Pipa UPVC 8 Inch','pc',18,610500,18,610500,0,610500,18);
+  add(M2,'V','Pipa UPVC 6 Inch','pc',24,399600,24,399600,0,399600,24);
+  add(M2,'V','Pipa UPVC 3 Inch','pc',30,113220,30,113220,0,113220,30);
+  add(M2,'V','Pipa UPVC 2 Inch','pc',30,94350,30,94350,0,94350,30);
+  add(M2,'V','Pipa UPVC 4 Inch','pc',30,179820,30,179820,0,179820,30);
+
+  // APRIL
+  const AP = 'April';
+  add(AP,'B','Herbisida Roundup','liter',17,152799,0,152799,6,152799,11);
+  add(AP,'B','Alumunium Sulphate','karung',7330,9085,0,9085,0,9085,7330);
+  add(AP,'B','Soda ash Dense','sak',61,574500,0,574500,0,574500,61);
+  add(AP,'B','Pupuk Cair Organik','galon',21,316250,0,316250,0,316250,21);
+  add(AP,'F','Cutting Blade 410x70mm/1.6mm (A)','unit',91,73815,0,73815,21,73815,70);
+  add(AP,'F','Oli Mesin Pemotong Rumput','Btl',44,54390,0,54390,7,54390,37);
+  add(AP,'F','Plastik Sampah','pack',1915,30469,0,30469,0,30469,1915);
+  add(AP,'F','Sapu lidi','bh',72,18482,0,18482,0,18482,72);
+  add(AP,'F','Busi Mesin Potong rumput (A)','Unit',18,34000,0,34000,2,34000,16);
+  add(AP,'F','Busi Mesin Potong rumput (B)','Unit',100,26862,0,26862,0,26862,100);
+  add(AP,'F','Gear Case Assy','unit',1,173937,0,173937,1,173937,0);
+  add(AP,'F','Rumah kampas mesin potong rumput','unit',3,183000,0,183000,1,183000,2);
+  add(AP,'L','Plastik Sampah','buah',485,33855,0,33855,100,33855,385);
+  add(AP,'A','Air Valve','bh',1,1181800,0,1181800,0,1181800,1);
+  add(AP,'A','Clamp Saddle PVC diameter 90 mm x 3/4"','unit',50,118000,0,118000,0,118000,50);
+  add(AP,'A','Reducer 3/4"x1/2"','bh',70,6100,0,6100,0,6100,70);
+  add(AP,'A','Double Niple PVC','bh',26,8000,0,8000,0,8000,26);
+  add(AP,'A','PIPA PVC 3/4 Inch','btg',22,8000,0,8000,0,8000,22);
+  add(AP,'E','Oli 90','Drum',20,44955,0,44955,0,44955,20);
+  add(AP,'M','Timer Switch','bh',10,447100,0,447100,0,447100,10);
+  add(AP,'M','Kabel NYA 1 x 6 mm2','roll',1,895000,0,895000,0,895000,1);
+  add(AP,'M','Kontraktor 32 A schnieder LC1D32','Unit',9,529500,0,529500,0,529500,9);
+  add(AP,'M','Kontraktor 25 A schnieder LC1D25','Unit',4,409500,0,409500,0,409500,4);
+  add(AP,'M','Kontraktor 18 A schnieder LC1D18','Unit',10,299500,0,299500,0,299500,10);
+  add(AP,'M','MCCB EZC100B3025','Unit',5,359000,0,359000,0,359000,5);
+  add(AP,'M','Time Switch','Unit',10,129500,0,129500,0,129500,10);
+  add(AP,'M','Baut dan ring','pc',100,22000,0,22000,0,22000,100);
+  add(AP,'I','Box Arsip Polos 38x19x28cm','Buah',50,45000,0,29970,0,29970,50);
+  add(AP,'S','Gate Valve 2 Inch','bh',3,3685000,0,3685000,0,3685000,3);
+  add(AP,'S','Gate Valve 3 Inch','bh',4,5685000,0,5685000,0,5685000,4);
+  add(AP,'S','Gate Valve 4 Inch','bh',3,4415000,0,4415000,0,4415000,3);
+  add(AP,'S','Gate Valve 6 Inch','bh',2,15925000,0,15925000,0,15925000,2);
+  add(AP,'S','Gate Valve/ Stop Kran','bh',51,53000,0,53000,0,53000,51);
+  add(AP,'V','Pipa UPVC 8 Inch','pc',18,610500,18,610500,0,610500,18);
+  add(AP,'V','Pipa UPVC 6 Inch','pc',24,399600,24,399600,0,399600,24);
+  add(AP,'V','Pipa UPVC 3 Inch','pc',30,113220,30,113220,0,113220,30);
+  add(AP,'V','Pipa UPVC 2 Inch','pc',30,94350,30,94350,0,94350,30);
+  add(AP,'V','Pipa UPVC 4 Inch','pc',30,179820,30,179820,0,179820,30);
+
+  saveData(raw);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b => { if (b.textContent.toLowerCase().includes(id === 'dashboard' ? 'dashboard' : id === 'data' ? 'persediaan' : id === 'rekap' ? 'rekap' : 'laporan')) b.classList.add('active'); });
+
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'data') renderDataTable();
+  if (id === 'rekap') renderRekap();
+  if (id === 'laporan') populatePdfKategori();
+}
+
+// ============================================================
+// FORMAT HELPERS
+// ============================================================
+function fmtRp(n) {
+  if (!n || isNaN(n)) return 'Rp 0';
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+function fmtNum(n) {
+  if (!n || isNaN(n)) return '0';
+  return parseFloat(n).toLocaleString('id-ID');
+}
+function getBulanOrder(b) {
+  const o = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return o.indexOf(b);
+}
+function getKatName(k) { return KATEGORI_MAP[k] || k; }
+function getKatColor(k) {
+  const c = {'A':'green','B':'blue','C':'orange','D':'red','E':'purple','F':'orange','G':'blue','H':'green','I':'blue','L':'orange','M':'red','S':'green','V':'blue'};
+  return c[k] || 'gray';
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const data = loadData();
+  const totalBarang = data.length;
+  const totalNilai = data.reduce((s, d) => s + (d.akhir_jumlah || 0), 0);
+  const stockAda = data.filter(d => d.akhir_vol > 0).length;
+  const totalKeluar = data.reduce((s, d) => s + (d.keluar_jumlah || 0), 0);
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-label">Total Data Barang</div>
+      <div class="stat-value">${totalBarang.toLocaleString()}</div>
+      <div class="stat-sub">Seluruh periode</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Nilai Stok Akhir</div>
+      <div class="stat-value" style="font-size:18px;">${fmtRp(totalNilai)}</div>
+      <div class="stat-sub">Total seluruh periode</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Barang Stok Ada</div>
+      <div class="stat-value">${stockAda.toLocaleString()}</div>
+      <div class="stat-sub">Volume akhir > 0</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Total Pengeluaran</div>
+      <div class="stat-value" style="font-size:18px;">${fmtRp(totalKeluar)}</div>
+      <div class="stat-sub">Nilai barang keluar</div>
+    </div>`;
+
+  // Chart by bulan
+  const byBulan = {};
+  data.forEach(d => {
+    const key = d.bulan + ' ' + d.tahun;
+    if (!byBulan[key]) byBulan[key] = 0;
+    byBulan[key] += d.akhir_jumlah || 0;
+  });
+  const bulanEntries = Object.entries(byBulan).sort((a,b) => {
+    const [ba,ta] = a[0].split(' ');
+    const [bb,tb] = b[0].split(' ');
+    return (ta - tb) || (getBulanOrder(ba) - getBulanOrder(bb));
+  });
+  const maxBulan = Math.max(...bulanEntries.map(e => e[1]));
+
+  // Chart by kategori
+  const byKat = {};
+  data.forEach(d => {
+    if (!byKat[d.kategori]) byKat[d.kategori] = 0;
+    byKat[d.kategori] += d.akhir_jumlah || 0;
+  });
+  const katEntries = Object.entries(byKat).sort((a,b) => b[1]-a[1]).slice(0,8);
+  const maxKat = Math.max(...katEntries.map(e => e[1]));
+
+  const COLORS = ['#2ea043','#388bfd','#d29922','#f85149','#bc8cff','#3fb950','#58a6ff','#ff7b72'];
+
+  document.getElementById('chartRow').innerHTML = `
+    <div class="chart-card">
+      <div class="chart-title">📅 Nilai Stok per Bulan</div>
+      <div class="bar-chart">
+        ${bulanEntries.map((e,i) => `
+          <div class="bar-item">
+            <span class="bar-label">${e[0]}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(e[1]/maxBulan*100)}%;background:${COLORS[i%COLORS.length]};"></div></div>
+            <span class="bar-val">${fmtRp(e[1]).replace('Rp ','')}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📦 Nilai Stok per Kategori (Top 8)</div>
+      <div class="bar-chart">
+        ${katEntries.map((e,i) => `
+          <div class="bar-item">
+            <span class="bar-label" title="${getKatName(e[0])}">[${e[0]}] ${getKatName(e[0]).split(' ').slice(0,3).join(' ')}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(e[1]/maxKat*100)}%;background:${COLORS[i%COLORS.length]};"></div></div>
+            <span class="bar-val">${fmtRp(e[1]).replace('Rp ','')}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  // Top 20 active stock
+  const aktif = data.filter(d => d.akhir_vol > 0).sort((a,b) => b.akhir_jumlah - a.akhir_jumlah).slice(0,20);
+  document.getElementById('dashTableCount').textContent = aktif.length + ' item';
+  document.getElementById('dashTableBody').innerHTML = aktif.map(d => `
+    <tr>
+      <td>${d.nama}</td>
+      <td><span class="badge badge-gray">${d.satuan}</span></td>
+      <td><span class="bulan-chip">${d.bulan}</span></td>
+      <td><span class="badge badge-${getKatColor(d.kategori)}">[${d.kategori}]</span></td>
+      <td class="num">${fmtNum(d.awal_vol)}</td>
+      <td class="num" style="color:var(--accent2)">${fmtNum(d.terima_vol)}</td>
+      <td class="num" style="color:var(--red)">${fmtNum(d.keluar_vol)}</td>
+      <td class="num"><strong>${fmtNum(d.akhir_vol)}</strong></td>
+      <td class="num">${fmtRp(d.akhir_jumlah)}</td>
+    </tr>`).join('') || '<tr><td colspan="9" class="empty">Belum ada data</td></tr>';
+}
+
+// ============================================================
+// DATA TABLE
+// ============================================================
+let currentPage = 1;
+const PER_PAGE = 25;
+
+function getFilteredData() {
+  let data = loadData();
+  const q = document.getElementById('searchInput')?.value.toLowerCase() || '';
+  const bulan = document.getElementById('filterBulan')?.value || '';
+  const kat = document.getElementById('filterKategori')?.value || '';
+  const stok = document.getElementById('filterStok')?.value || '';
+
+  if (q) data = data.filter(d => d.nama.toLowerCase().includes(q));
+  if (bulan) data = data.filter(d => d.bulan === bulan);
+  if (kat) data = data.filter(d => d.kategori === kat);
+  if (stok === 'ada') data = data.filter(d => d.akhir_vol > 0);
+  if (stok === 'kosong') data = data.filter(d => d.akhir_vol <= 0);
+
+  return data;
+}
+
+function populateKategoriFilter() {
+  const data = loadData();
+  const kats = [...new Set(data.map(d => d.kategori))].sort();
+  const selects = ['filterKategori', 'f_kategori', 'pdfKategori'];
+  selects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    const isF = id === 'f_kategori';
+    el.innerHTML = isF ? '' : '<option value="">Semua Kategori</option>';
+    kats.forEach(k => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = `[${k}] ${getKatName(k).split(' ').slice(0,4).join(' ')}`;
+      el.appendChild(o);
+    });
+    if (cur) el.value = cur;
+  });
+}
+
+function renderDataTable() {
+  populateKategoriFilter();
+  const data = getFilteredData();
+  const total = data.length;
+  const totalPages = Math.ceil(total / PER_PAGE);
+  if (currentPage > totalPages) currentPage = 1;
+
+  const paged = data.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+  const q = document.getElementById('searchInput')?.value || '';
+
+  function hl(txt) {
+    if (!q) return txt;
+    const rx = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+    return txt.replace(rx, '<span class="highlight">$1</span>');
+  }
+
+  document.getElementById('dataTableCount').textContent = total + ' item';
+
+  document.getElementById('dataTableBody').innerHTML = paged.length ? paged.map((d, i) => `
+    <tr>
+      <td style="color:var(--text3);font-size:12px;">${(currentPage-1)*PER_PAGE+i+1}</td>
+      <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${d.nama}">${hl(d.nama)}</td>
+      <td><span class="badge badge-gray">${d.satuan}</span></td>
+      <td><span class="bulan-chip">${d.bulan}</span></td>
+      <td><span class="badge badge-${getKatColor(d.kategori)}" title="${getKatName(d.kategori)}">[${d.kategori}]</span></td>
+      <td class="num">${fmtNum(d.awal_vol)}</td>
+      <td class="num" style="color:var(--accent2)">${fmtNum(d.terima_vol)}</td>
+      <td class="num" style="color:var(--red)">${fmtNum(d.keluar_vol)}</td>
+      <td class="num"><strong>${fmtNum(d.akhir_vol)}</strong></td>
+      <td class="num" style="font-family:'JetBrains Mono',monospace;font-size:11px;">${fmtRp(d.awal_harga)}</td>
+      <td class="num" style="color:var(--accent2)">${fmtRp(d.akhir_jumlah)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-blue btn-sm" onclick="openEditModal('${d.id}')">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="confirmDelete('${d.id}','${d.nama.replace(/'/g,"\\'")}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="12"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada data ditemukan</div></div></td></tr>`;
+
+  // Pagination
+  let pag = '';
+  if (totalPages > 1) {
+    pag += `<button class="page-btn" onclick="changePage(${currentPage-1})" ${currentPage<=1?'disabled':''}>‹</button>`;
+    for (let p = Math.max(1,currentPage-2); p <= Math.min(totalPages,currentPage+2); p++) {
+      pag += `<button class="page-btn ${p===currentPage?'active':''}" onclick="changePage(${p})">${p}</button>`;
+    }
+    pag += `<button class="page-btn" onclick="changePage(${currentPage+1})" ${currentPage>=totalPages?'disabled':''}>›</button>`;
+    pag += `<span class="page-info">Halaman ${currentPage} dari ${totalPages} • ${total} item</span>`;
+  } else {
+    pag = `<span class="page-info">${total} item total</span>`;
+  }
+  document.getElementById('dataPagination').innerHTML = pag;
+}
+
+function changePage(p) {
+  const data = getFilteredData();
+  const total = Math.ceil(data.length / PER_PAGE);
+  if (p < 1 || p > total) return;
+  currentPage = p;
+  renderDataTable();
+}
+
+// ============================================================
+// REKAP
+// ============================================================
+function renderRekap() {
+  const bulan = document.getElementById('rekapBulan').value;
+  const tahun = document.getElementById('rekapTahun').value;
+  let data = loadData();
+  if (bulan) data = data.filter(d => d.bulan === bulan);
+  if (tahun) data = data.filter(d => d.tahun === tahun);
+
+  const byKat = {};
+  data.forEach(d => {
+    if (!byKat[d.kategori]) byKat[d.kategori] = { items: [], totalAwal: 0, totalTerima: 0, totalKeluar: 0, totalAkhir: 0 };
+    byKat[d.kategori].items.push(d);
+    byKat[d.kategori].totalAwal += d.awal_jumlah || 0;
+    byKat[d.kategori].totalTerima += d.terima_jumlah || 0;
+    byKat[d.kategori].totalKeluar += d.keluar_jumlah || 0;
+    byKat[d.kategori].totalAkhir += d.akhir_jumlah || 0;
+  });
+
+  let grandAwal=0, grandTerima=0, grandKeluar=0, grandAkhir=0;
+
+  const html = Object.keys(byKat).sort().map(k => {
+    const g = byKat[k];
+    grandAwal+=g.totalAwal; grandTerima+=g.totalTerima; grandKeluar+=g.totalKeluar; grandAkhir+=g.totalAkhir;
+    return `
+    <div class="rekap-card" style="margin-bottom:16px;">
+      <div class="rekap-head">
+        <span class="rekap-head-title">[${k}] ${getKatName(k)}</span>
+        <div style="display:flex;gap:12px;font-size:12px;">
+          <span style="color:var(--text2);">${g.items.length} item</span>
+          <span style="color:var(--accent2);font-weight:600;">Akhir: ${fmtRp(g.totalAkhir)}</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Barang</th>
+              <th>Sat</th>
+              <th>Bulan</th>
+              <th class="num">Vol Awal</th>
+              <th class="num">Nilai Awal (Rp)</th>
+              <th class="num">Vol Terima</th>
+              <th class="num">Nilai Terima</th>
+              <th class="num">Vol Keluar</th>
+              <th class="num">Nilai Keluar</th>
+              <th class="num">Vol Akhir</th>
+              <th class="num">Nilai Akhir (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${g.items.map((d,i) => `
+              <tr>
+                <td style="color:var(--text3);font-size:12px;">${i+1}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${d.nama}">${d.nama}</td>
+                <td><span class="badge badge-gray">${d.satuan}</span></td>
+                <td><span class="bulan-chip">${d.bulan}</span></td>
+                <td class="num">${fmtNum(d.awal_vol)}</td>
+                <td class="num">${fmtRp(d.awal_jumlah)}</td>
+                <td class="num" style="color:var(--accent2)">${fmtNum(d.terima_vol)}</td>
+                <td class="num" style="color:var(--accent2)">${fmtRp(d.terima_jumlah)}</td>
+                <td class="num" style="color:var(--red)">${fmtNum(d.keluar_vol)}</td>
+                <td class="num" style="color:var(--red)">${fmtRp(d.keluar_jumlah)}</td>
+                <td class="num"><strong>${fmtNum(d.akhir_vol)}</strong></td>
+                <td class="num" style="color:var(--accent2);font-weight:700;">${fmtRp(d.akhir_jumlah)}</td>
+              </tr>`).join('')}
+            <tr style="background:var(--bg4);">
+              <td colspan="4" style="font-weight:700;font-size:12px;color:var(--accent2);">JUMLAH [${k}]</td>
+              <td class="num" style="font-weight:700;">—</td>
+              <td class="num" style="font-weight:700;">${fmtRp(g.totalAwal)}</td>
+              <td class="num" style="font-weight:700;color:var(--accent2);">—</td>
+              <td class="num" style="font-weight:700;color:var(--accent2);">${fmtRp(g.totalTerima)}</td>
+              <td class="num" style="font-weight:700;color:var(--red);">—</td>
+              <td class="num" style="font-weight:700;color:var(--red);">${fmtRp(g.totalKeluar)}</td>
+              <td class="num" style="font-weight:700;">—</td>
+              <td class="num" style="font-weight:700;color:var(--accent2);">${fmtRp(g.totalAkhir)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Grand total
+  const grand = `
+    <div class="rekap-card" style="border:2px solid var(--accent);">
+      <div class="rekap-head" style="background:var(--accent-bg);">
+        <span class="rekap-head-title" style="color:var(--accent2);">💰 TOTAL KESELURUHAN</span>
+        <span style="font-size:14px;font-weight:800;color:var(--accent2);">${fmtRp(grandAkhir)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;text-align:center;">
+        <div style="padding:16px;border-right:1px solid var(--border);">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-weight:600;">NILAI AWAL</div>
+          <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;">${fmtRp(grandAwal)}</div>
+        </div>
+        <div style="padding:16px;border-right:1px solid var(--border);">
+          <div style="font-size:11px;color:var(--accent2);margin-bottom:6px;font-weight:600;">PENERIMAAN</div>
+          <div style="font-size:14px;font-weight:700;color:var(--accent2);font-family:'JetBrains Mono',monospace;">${fmtRp(grandTerima)}</div>
+        </div>
+        <div style="padding:16px;border-right:1px solid var(--border);">
+          <div style="font-size:11px;color:var(--red);margin-bottom:6px;font-weight:600;">PENGELUARAN</div>
+          <div style="font-size:14px;font-weight:700;color:var(--red);font-family:'JetBrains Mono',monospace;">${fmtRp(grandKeluar)}</div>
+        </div>
+        <div style="padding:16px;">
+          <div style="font-size:11px;color:var(--accent2);margin-bottom:6px;font-weight:600;">NILAI AKHIR</div>
+          <div style="font-size:14px;font-weight:700;color:var(--accent2);font-family:'JetBrains Mono',monospace;">${fmtRp(grandAkhir)}</div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('rekapContent').innerHTML = data.length ? html + grand : '<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Tidak ada data untuk filter yang dipilih</div></div>';
+}
+
+// ============================================================
+// MODAL ADD/EDIT
+// ============================================================
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = '+ Tambah Barang Baru';
+  document.getElementById('editId').value = '';
+  ['f_nama','f_satuan','f_awal_vol','f_harga','f_terima_vol','f_terima_harga','f_keluar_vol','f_keluar_harga','f_akhir_vol','f_akhir_jumlah'].forEach(id => document.getElementById(id).value = '');
+  populateKategoriFilter();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  const data = loadData();
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('modalTitle').textContent = '✏️ Edit Barang';
+  document.getElementById('editId').value = id;
+  document.getElementById('f_nama').value = d.nama;
+  document.getElementById('f_satuan').value = d.satuan;
+  document.getElementById('f_bulan').value = d.bulan;
+  document.getElementById('f_tahun').value = d.tahun;
+  document.getElementById('f_awal_vol').value = d.awal_vol;
+  document.getElementById('f_harga').value = d.awal_harga;
+  document.getElementById('f_terima_vol').value = d.terima_vol;
+  document.getElementById('f_terima_harga').value = d.terima_harga;
+  document.getElementById('f_keluar_vol').value = d.keluar_vol;
+  document.getElementById('f_keluar_harga').value = d.keluar_harga;
+  document.getElementById('f_akhir_vol').value = d.akhir_vol;
+  document.getElementById('f_akhir_jumlah').value = d.akhir_jumlah;
+  populateKategoriFilter();
+  document.getElementById('f_kategori').value = d.kategori;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function calcForm() {
+  const av = parseFloat(document.getElementById('f_awal_vol').value) || 0;
+  const harga = parseFloat(document.getElementById('f_harga').value) || 0;
+  const tv = parseFloat(document.getElementById('f_terima_vol').value) || 0;
+  const kv = parseFloat(document.getElementById('f_keluar_vol').value) || 0;
+  const akhirVol = av + tv - kv;
+  document.getElementById('f_akhir_vol').value = akhirVol;
+  document.getElementById('f_akhir_jumlah').value = Math.round(akhirVol * harga);
+}
+
+function saveBarang() {
+  const nama = document.getElementById('f_nama').value.trim();
+  if (!nama) { showToast('Nama barang harus diisi!','error'); return; }
+
+  const id = document.getElementById('editId').value;
+  const harga = parseFloat(document.getElementById('f_harga').value) || 0;
+  const av = parseFloat(document.getElementById('f_awal_vol').value) || 0;
+  const tv = parseFloat(document.getElementById('f_terima_vol').value) || 0;
+  const th = parseFloat(document.getElementById('f_terima_harga').value) || harga;
+  const kv = parseFloat(document.getElementById('f_keluar_vol').value) || 0;
+  const kh = parseFloat(document.getElementById('f_keluar_harga').value) || harga;
+
+  const item = {
+    id: id || genId(),
+    bulan: document.getElementById('f_bulan').value,
+    tahun: document.getElementById('f_tahun').value,
+    kategori: document.getElementById('f_kategori').value,
+    nama, satuan: document.getElementById('f_satuan').value,
+    awal_vol: av, awal_harga: harga, awal_jumlah: av * harga,
+    terima_vol: tv, terima_harga: th, terima_jumlah: tv * th,
+    keluar_vol: kv, keluar_harga: kh, keluar_jumlah: kv * kh,
+    akhir_vol: av + tv - kv,
+    akhir_harga: harga,
+    akhir_jumlah: (av + tv - kv) * harga,
+    created: Date.now()
+  };
+
+  const data = loadData();
+  if (id) {
+    const idx = data.findIndex(x => x.id === id);
+    if (idx >= 0) data[idx] = item;
+  } else {
+    data.push(item);
+  }
+  saveData(data);
+  closeModal();
+  renderDataTable();
+  showToast(id ? 'Data berhasil diperbarui!' : 'Barang berhasil ditambahkan!', 'success');
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+let pendingDeleteId = null;
+
+function confirmDelete(id, nama) {
+  pendingDeleteId = id;
+  document.getElementById('confirmMsg').textContent = `Hapus "${nama}"? Data tidak dapat dikembalikan.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('confirmOkBtn').onclick = () => {
+    const data = loadData().filter(d => d.id !== pendingDeleteId);
+    saveData(data);
+    closeConfirm();
+    renderDataTable();
+    showToast('Data berhasil dihapus.', 'info');
+  };
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  pendingDeleteId = null;
+}
+
+// ============================================================
+// EXPORT CSV
+// ============================================================
+function exportExcelData() {
+  const data = getFilteredData();
+  const headers = ['No','Nama Barang','Satuan','Bulan','Tahun','Kategori','Vol Awal','Harga Satuan','Nilai Awal','Vol Terima','Harga Terima','Nilai Terima','Vol Keluar','Harga Keluar','Nilai Keluar','Vol Akhir','Harga Akhir','Nilai Akhir'];
+  const rows = data.map((d,i) => [i+1,d.nama,d.satuan,d.bulan,d.tahun,d.kategori,d.awal_vol,d.awal_harga,d.awal_jumlah,d.terima_vol,d.terima_harga,d.terima_jumlah,d.keluar_vol,d.keluar_harga,d.keluar_jumlah,d.akhir_vol,d.akhir_harga,d.akhir_jumlah]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `persediaan_${Date.now()}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('File CSV berhasil diunduh!', 'success');
+}
+
+// ============================================================
+// PDF GENERATOR
+// ============================================================
+function populatePdfKategori() {
+  populateKategoriFilter();
+}
+
+function getPdfData() {
+  let data = loadData();
+  const bulan = document.getElementById('pdfBulan').value;
+  const tahun = document.getElementById('pdfTahun').value;
+  const kat = document.getElementById('pdfKategori').value;
+  const tampil = document.getElementById('pdfTampil').value;
+  if (bulan) data = data.filter(d => d.bulan === bulan);
+  if (tahun) data = data.filter(d => d.tahun === tahun);
+  if (kat) data = data.filter(d => d.kategori === kat);
+  if (tampil === 'ada') data = data.filter(d => d.akhir_vol > 0);
+  if (tampil === 'mutasi') data = data.filter(d => d.terima_vol > 0 || d.keluar_vol > 0);
+  return data;
+}
+
+function previewLaporan() {
+  const data = getPdfData();
+  const bulan = document.getElementById('pdfBulan').value || 'Semua Bulan';
+  const tahun = document.getElementById('pdfTahun').value;
+
+  if (!data.length) {
+    document.getElementById('pdfPreviewArea').innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Tidak ada data untuk filter ini</div></div>';
+    return;
+  }
+
+  // Group by kategori
+  const byKat = {};
+  data.forEach(d => {
+    if (!byKat[d.kategori]) byKat[d.kategori] = [];
+    byKat[d.kategori].push(d);
+  });
+
+  let no = 1;
+  const rows = [];
+  let grandAkhir = 0;
+
+  Object.keys(byKat).sort().forEach(k => {
+    rows.push(`<tr style="background:#1a2332;"><td colspan="8" style="font-weight:700;color:#58a6ff;padding:8px 12px;font-size:12px;">[${k}] ${getKatName(k)}</td></tr>`);
+    byKat[k].forEach(d => {
+      grandAkhir += d.akhir_jumlah || 0;
+      rows.push(`<tr>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;color:#8b949e;font-size:11px;">${no++}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.nama}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;color:#8b949e;">${d.satuan}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;text-align:right;">${d.awal_vol}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;text-align:right;color:#3fb950;">${d.terima_vol}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;text-align:right;color:#f85149;">${d.keluar_vol}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;text-align:right;font-weight:700;">${d.akhir_vol}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #21262d;font-size:11px;text-align:right;color:#3fb950;">${fmtRp(d.akhir_jumlah)}</td>
+      </tr>`);
+    });
+  });
+
+  document.getElementById('pdfPreviewArea').innerHTML = `
+    <div style="background:#161b22;border-radius:8px;overflow:hidden;">
+      <div style="padding:16px 20px;background:#0d1117;border-bottom:1px solid #30363d;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:2px;">LAPORAN PERSEDIAAN — ${bulan.toUpperCase()} ${tahun}</div>
+        <div style="font-size:11px;color:#8b949e;">Dinas Pekerjaan Umum Penataan Ruang, Pertanahan dan Perumahan Rakyat dan Kawasan Permukiman</div>
+        <div style="font-size:11px;color:#8b949e;margin-top:4px;">${data.length} item • Total Nilai Akhir: <strong style="color:#3fb950;">${fmtRp(grandAkhir)}</strong></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#21262d;">
+              <th style="padding:8px 8px;text-align:left;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">No</th>
+              <th style="padding:8px 8px;text-align:left;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">Nama Barang</th>
+              <th style="padding:8px 8px;text-align:left;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">Sat</th>
+              <th style="padding:8px 8px;text-align:right;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">Awal</th>
+              <th style="padding:8px 8px;text-align:right;font-size:11px;color:#3fb950;font-weight:600;border-bottom:1px solid #30363d;">Terima</th>
+              <th style="padding:8px 8px;text-align:right;font-size:11px;color:#f85149;font-weight:600;border-bottom:1px solid #30363d;">Keluar</th>
+              <th style="padding:8px 8px;text-align:right;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">Akhir</th>
+              <th style="padding:8px 8px;text-align:right;font-size:11px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;">Nilai Akhir</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
+          <tfoot>
+            <tr style="background:#21262d;">
+              <td colspan="7" style="padding:10px 8px;font-weight:700;font-size:12px;color:#3fb950;">TOTAL KESELURUHAN</td>
+              <td style="padding:10px 8px;text-align:right;font-weight:800;font-size:13px;color:#3fb950;">${fmtRp(grandAkhir)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>`;
+  showToast('Preview berhasil diperbarui', 'info');
+}
+
+function generatePDF() {
+  const data = getPdfData();
+  if (!data.length) { showToast('Tidak ada data untuk dicetak!','error'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  const bulan = document.getElementById('pdfBulan').value || 'SEMUA BULAN';
+  const tahun = document.getElementById('pdfTahun').value;
+
+  // Header
+  doc.setFillColor(13,17,23);
+  doc.rect(0,0,297,297,'F');
+  doc.setFontSize(14);
+  doc.setTextColor(230,237,243);
+  doc.setFont('helvetica','bold');
+  doc.text('LAPORAN PERSEDIAAN BARANG', 148.5, 16, {align:'center'});
+  doc.setFontSize(9);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(139,148,158);
+  doc.text('Dinas Pekerjaan Umum Penataan Ruang, Pertanahan dan Perumahan Rakyat dan Kawasan Permukiman', 148.5, 22, {align:'center'});
+  doc.setFontSize(10);
+  doc.setTextColor(63,185,80);
+  doc.text(`Periode: ${bulan.toUpperCase()} ${tahun}`, 148.5, 29, {align:'center'});
+
+  // Group by kategori
+  const byKat = {};
+  data.forEach(d => {
+    if (!byKat[d.kategori]) byKat[d.kategori] = [];
+    byKat[d.kategori].push(d);
+  });
+
+  const tableRows = [];
+  let grandAkhir = 0;
+
+  Object.keys(byKat).sort().forEach(k => {
+    tableRows.push([{content: `[${k}] ${getKatName(k)}`, colSpan: 11, styles: {fillColor:[22,27,34], textColor:[88,166,255], fontStyle:'bold', fontSize:8}}]);
+    byKat[k].forEach((d,i) => {
+      grandAkhir += d.akhir_jumlah || 0;
+      tableRows.push([
+        i+1, d.nama, d.satuan,
+        d.awal_vol.toLocaleString('id-ID'), fmtRp(d.awal_jumlah),
+        d.terima_vol.toLocaleString('id-ID'), fmtRp(d.terima_jumlah),
+        d.keluar_vol.toLocaleString('id-ID'), fmtRp(d.keluar_jumlah),
+        d.akhir_vol.toLocaleString('id-ID'), fmtRp(d.akhir_jumlah)
+      ]);
+    });
+    const g = byKat[k];
+    const tA = g.reduce((s,d)=>s+d.awal_jumlah,0);
+    const tT = g.reduce((s,d)=>s+d.terima_jumlah,0);
+    const tK = g.reduce((s,d)=>s+d.keluar_jumlah,0);
+    const tAkh = g.reduce((s,d)=>s+d.akhir_jumlah,0);
+    tableRows.push([{content:`JUMLAH [${k}]`, colSpan:4, styles:{fontStyle:'bold', fillColor:[33,38,45], textColor:[63,185,80]}},{content:fmtRp(tA),styles:{fontStyle:'bold',halign:'right',fillColor:[33,38,45],textColor:[63,185,80]}},{content:'',styles:{fillColor:[33,38,45]}},{content:fmtRp(tT),styles:{fontStyle:'bold',halign:'right',fillColor:[33,38,45],textColor:[63,185,80]}},{content:'',styles:{fillColor:[33,38,45]}},{content:fmtRp(tK),styles:{fontStyle:'bold',halign:'right',fillColor:[33,38,45],textColor:[248,81,73]}},{content:'',styles:{fillColor:[33,38,45]}},{content:fmtRp(tAkh),styles:{fontStyle:'bold',halign:'right',fillColor:[33,38,45],textColor:[63,185,80]}}]);
+  });
+
+  // Grand total row
+  tableRows.push([{content:'TOTAL KESELURUHAN', colSpan:10, styles:{fontStyle:'bold',fillColor:[46,160,67],textColor:[255,255,255],fontSize:10}},{content:fmtRp(grandAkhir),styles:{fontStyle:'bold',halign:'right',fillColor:[46,160,67],textColor:[255,255,255],fontSize:10}}]);
+
+  doc.autoTable({
+    startY: 34,
+    head: [[
+      {content:'No',styles:{halign:'center'}},
+      'Nama Barang','Satuan',
+      {content:'Vol Awal',styles:{halign:'right'}},
+      {content:'Nilai Awal',styles:{halign:'right'}},
+      {content:'Vol Terima',styles:{halign:'right'}},
+      {content:'Nilai Terima',styles:{halign:'right'}},
+      {content:'Vol Keluar',styles:{halign:'right'}},
+      {content:'Nilai Keluar',styles:{halign:'right'}},
+      {content:'Vol Akhir',styles:{halign:'right'}},
+      {content:'Nilai Akhir (Rp)',styles:{halign:'right'}}
+    ]],
+    body: tableRows,
+    styles: { fontSize: 7, cellPadding: 2.5, textColor: [230,237,243], fillColor: [22,27,34], lineColor: [48,54,61], lineWidth: 0.1 },
+    headStyles: { fillColor: [33,38,45], textColor: [139,148,158], fontStyle: 'bold', fontSize: 7.5 },
+    alternateRowStyles: { fillColor: [19,23,29] },
+    columnStyles: {
+      0:{cellWidth:8,halign:'center'},
+      1:{cellWidth:55},
+      2:{cellWidth:12},
+      3:{cellWidth:14,halign:'right'},
+      4:{cellWidth:25,halign:'right'},
+      5:{cellWidth:14,halign:'right'},
+      6:{cellWidth:25,halign:'right'},
+      7:{cellWidth:14,halign:'right'},
+      8:{cellWidth:25,halign:'right'},
+      9:{cellWidth:14,halign:'right'},
+      10:{cellWidth:28,halign:'right'}
+    },
+    margin:{top:34,left:5,right:5},
+    didDrawPage: (d) => {
+      const pg = doc.getNumberOfPages();
+      doc.setFontSize(7);
+      doc.setTextColor(110,118,129);
+      doc.text(`Halaman ${d.pageNumber}  |  Dicetak: ${new Date().toLocaleDateString('id-ID',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}`, 10, doc.internal.pageSize.height - 6);
+      doc.text('SIPERSEDIAAN — Dinas PU', 287, doc.internal.pageSize.height - 6, {align:'right'});
+    }
+  });
+
+  // TTD Section
+  const finalY = doc.lastAutoTable.finalY + 10;
+  if (finalY < 185) {
+    doc.setFontSize(9);
+    doc.setTextColor(230,237,243);
+    doc.text('Mengetahui/Menyetujui:', 200, finalY);
+    doc.text('Pengurus Barang Pengguna,', 20, finalY);
+    doc.setTextColor(139,148,158);
+    doc.text('Kepala Dinas PU Penataan Ruang, Pertanahan', 200, finalY + 5);
+    doc.text('dan Perumahan Rakyat dan Kawasan Permukiman', 200, finalY + 10);
+    doc.text('Praptana Sri Raharjo', 20, finalY + 35);
+    doc.text('NIP. 197905142011011004', 20, finalY + 40);
+    doc.text('Idwan Fikri, S.T., M.I.R', 200, finalY + 35);
+    doc.text('NIP. 197312092006041001', 200, finalY + 40);
+  }
+
+  const fn = `Laporan_Persediaan_${bulan.replace(/ /g,'_')}_${tahun}.pdf`;
+  doc.save(fn);
+  showToast('PDF berhasil diunduh: ' + fn, 'success');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = 'info') {
+  const icons = {success:'✅', error:'❌', info:'ℹ️'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  seedInitialData();
+  populateKategoriFilter();
+  renderDashboard();
+
+  // Close modals on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+  });
+});
+</script>
+</body>
+</html>
